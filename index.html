@@ -770,16 +770,6 @@ table.tbl .center { text-align: center; }
           </div>
         </div>
       </div>
-      <div class="card">
-        <div class="card-header"><h3>备注说明</h3></div>
-        <div class="card-body">
-          <ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.9;color:var(--text)">
-            <li>螺栓夹紧力计费为3.2万元/轮（按每轮4台次，每台次150个标件）</li>
-            <li>为了方便计算费用，行李架可靠性以独立样车体现，不以借用体现</li>
-            <li>为了方便计算费用，房车拖挂以独立样车体现，不以借用体现</li>
-          </ol>
-        </div>
-      </div>
     </section>
     <section class="page" id="page-report">
       <div class="page-header"><div><h1>报表分析</h1><p class="desc">所有计算数据来自归一化测试基线与用户选择的配置。</p></div><div class="page-actions"><button class="btn primary" onclick="exportReport()">导出报表</button></div></div>
@@ -1745,7 +1735,7 @@ const TEST_PRICES = {
     '场内超高速测试':      {
         subject: '综合工况可靠性',
         alias: '场内超高速测试',
-        price: 3.45,  priceExternal: 7.67,
+        price: 6.9,  priceExternal: 7.67,
         unit: '万公里', multiplier: 0.5,
     },
  
@@ -4089,11 +4079,27 @@ function renderAdjustTable() {
         footHtml += `<td id="grandTotalCell" style="text-align:center;background:var(--bg-elevated);font-weight:700;color:var(--accent-hover);white-space:nowrap">合计：<br>${grandTotal.toFixed(2)}万元</td>`;
         footHtml += `<td style="background:var(--bg-elevated)"></td>`;
         tfoot.innerHTML = footHtml;
+        tfoot.insertAdjacentHTML('beforeend', buildAdjustNotesRow());
     }
  
     // 用 updateAdjustFootAndKPIs 统一刷新表尾（含物联卡/数采费用）和顶部KPI
     // 保证与摘要 chip 的计算路径完全一致（不调整时上下费用相等）
     updateAdjustFootAndKPIs();
+}
+
+// 生成备注行HTML（追加在合计行下方，跟着表格一起滚动）
+function buildAdjustNotesRow() {
+    const colSpan = selectedConfigs.length + 5; // 样车配置 + 配置列 + 单价 + 总价 + 操作
+    const notes = [
+        '螺栓夹紧力计费为3.2万元/轮（按每轮4台次，每台次150个标件）',
+        '为了方便计算费用，行李架可靠性以独立样车体现，不以借用体现',
+        '为了方便计算费用，房车拖挂以独立样车体现，不以借用体现'
+    ];
+    const lis = notes.map((t, i) => `<li style="margin:2px 0">${i + 1}、${t}</li>`).join('');
+    return `<tr style="background:var(--surface-2);border-top:1px dashed var(--border)"><td colspan="${colSpan}" style="padding:8px 14px;font-size:12px;color:var(--text-muted);line-height:1.7">
+        <div style="font-weight:600;color:var(--text);margin-bottom:2px">备注说明</div>
+        <ol style="margin:0;padding-left:18px">${lis}</ol>
+    </td></tr>`;
 }
 
 // 删除试验项目行：加入 projectInfo.deletedTests，所有数量/费用计算自动排除
@@ -4232,6 +4238,7 @@ function updateAdjustFootAndKPIs() {
         footHtml += `<td id="grandTotalCell" style="text-align:center;background:var(--bg-elevated);font-weight:700;color:var(--accent-hover);white-space:nowrap">合计：<br>${grandTotal.toFixed(2)}万元</td>`;
         footHtml += `<td style="background:var(--bg-elevated)"></td>`;
         tfoot.innerHTML = footHtml;
+        tfoot.insertAdjacentHTML('beforeend', buildAdjustNotesRow());
     }
  
     // 局部刷新各试验项目的总价单元格（不重渲染整个表格，避免输入框失焦）
