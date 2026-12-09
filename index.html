@@ -657,7 +657,7 @@ table.tbl .center { text-align: center; }
   <header class="topbar">
     <div class="topbar-left">
       <button class="topbar-toggle" onclick="document.getElementById('app').classList.toggle('sidebar-collapsed')"><span>☰</span></button>
-      <div class="crumbs"><span class="current">单一变量基线预算</span></div>
+      <div class="crumbs"><span class="current">单一变量基线预算</span><span style="margin-left:6px;padding:1px 6px;font-size:11px;color:var(--text-muted);background:var(--bg-subtle);border-radius:10px">V1.1 · 2026-12-09</span></div>
     </div>
     <div class="topbar-right">
       <span class="meta-chip">项目：<strong id="topbarProjectName">DEMO-2026</strong></span>
@@ -1722,9 +1722,9 @@ const TEST_PRICES = {
     // ===== 可靠性试验 - 综合工况可靠性 =====
     '综合可靠性':  {
         subject: '综合工况可靠性',
-        alias: '6万综合可靠性',
+        alias: '5.5万综合可靠性',
         price: 4.6,  priceExternal: 5.24,
-        unit: '万公里', multiplier: 6.2,
+        unit: '万公里', multiplier: 5.5,
     },
     '动力传动可靠性':{
         subject: '综合工况可靠性',
@@ -5038,9 +5038,10 @@ function exportSampleCarConfigTable() {
     aoa2.push(sepRow);
  
     // --- 试验项目行（全部试验项目，含数据记录仪/物联卡，每个配置列显示"新车数/借用数"） ---
-    // 收集 ALL 试验项目（TEST_PRICES 的 key，按 TEST_ITEM_ORDER 顺序），样车调整页隐藏的 AUTO_CALC_ITEMS 也要导出
-    const allTestOrdered = (TEST_ITEM_ORDER || []).filter(n => TEST_PRICES[n]);
-    Object.keys(TEST_PRICES).forEach(n => { if (!allTestOrdered.includes(n)) allTestOrdered.push(n); });
+    // 用 collectAllTestNames 保证与样车调整页完全一致（自动过滤 deletedTests）
+    const allTestOrdered = collectAllTestNames();
+    // 自动计算项（数据记录仪/物联卡）不在样车调整表格中显示，但导出需要包含
+    AUTO_CALC_ITEMS.forEach(n => { if (!allTestOrdered.includes(n) && TEST_PRICES[n]) allTestOrdered.push(n); });
  
     const configSums = selectedConfigs.map(() => ({ newCount: 0, borrowCount: 0, cost: 0 }));
     let grandTotalCost = 0;  // 所有配置所有试验项目的费用总和
